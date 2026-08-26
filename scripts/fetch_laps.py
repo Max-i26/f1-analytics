@@ -1,47 +1,25 @@
-import fastf1
-import pandas as pd
-import os
-# Enable cache (VERY important for speed)
-fastf1.Cache.enable_cache("cache")
+"""Fetch race lap data from FastF1 and save to data/."""
 
-def load_race(year=2024, gp="Bahrain", session_type="R"):
-    session = fastf1.get_session(year, gp, session_type)
-    session.load()
+from __future__ import annotations
 
-    laps = session.laps
+import sys
+from pathlib import Path
 
-    df = laps[[
-    "Driver",
-    "Team",
-    "LapNumber",
-    "LapTime",
-    "Position",
-    "Compound",
-    "Stint",
-    "TyreLife",
-    "Sector1Time",
-    "Sector2Time",
-    "Sector3Time",
-    "PitInTime",
-    "PitOutTime"
-]].copy()
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
 
-    # Convert LapTime to seconds (clean numeric format)
-    time_cols = [
-    "LapTime",
-    "Sector1Time",
-    "Sector2Time",
-    "Sector3Time"
-]
+from src.config import get_race_meta
+from src.data.fetch import fetch_race_laps, save_race_data
 
-    for col in time_cols:
-        df[col] = df[col].dt.total_seconds()
 
-    return df
+def main() -> None:
+    meta = get_race_meta()
+    print(f"Fetching {meta['display_name']}...")
+    df = fetch_race_laps()
+    path = save_race_data(df)
+    print(f"Saved {len(df)} laps -> {path}")
+    print(f"Columns: {', '.join(df.columns)}")
 
 
 if __name__ == "__main__":
-    df = load_race()
-    print(df.head())
-    df.to_csv("F:/f1-analytics/data/bahrain_laps.csv", index=False)
-    print("Saved dataset ✔")
+    main()

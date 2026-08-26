@@ -1,0 +1,25 @@
+race:
+  year: 2024
+  gp: Bahrain
+  session: R
+  display_name: "Bahrain Grand Prix 2024"
+
+paths:
+  data_dir: data
+  cache_dir: cache
+  outputs_dir: outputs
+
+analytics:
+  rolling_window: 5
+  momentum_phase_laps: 5
+  pit_lap_threshold_multiplier: 1.15
+  outlier_std_multiplier: 3.0
+
+ui:
+  page_title: "F1 Analytics Intelligence"
+  theme:
+    background: "#0e1117"
+    surface: "#1a1d24"
+    accent: "#e10600"
+    text: "#fafafa"
+    grid: "#2d3139"

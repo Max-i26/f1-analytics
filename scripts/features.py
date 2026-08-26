@@ -1,53 +1,33 @@
+"""Backward-compatible CLI for feature analytics."""
+
+from __future__ import annotations
+
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from src.analytics.features import driver_avg_lap, driver_consistency
+from src.analytics.momentum import compute_momentum_rankings
+from src.data.loader import resolve_data_path
 import pandas as pd
 
-def load_data(path="data/bahrain_laps.csv"):
-    return pd.read_csv(path)
 
-
-# 1. Average lap time per driver
-def driver_avg_lap(df):
-    return df.groupby("Driver")["LapTime"].mean().sort_values()
-
-
-# 2. Consistency (lower = more consistent)
-def driver_consistency(df):
-    return df.groupby("Driver")["LapTime"].std().sort_values()
-
-
-# 3. Tire performance analysis
-def tire_performance(df):
-    return df.groupby(["Driver", "Compound"])["LapTime"].mean().reset_index()
-
-
-# 4. Simple momentum (last half vs first half)
-def driver_momentum(df):
-    results = []
-
-    for driver in df["Driver"].unique():
-        d = df[df["Driver"] == driver].sort_values("LapNumber")
-
-        mid = len(d) // 2
-        first_half = d.iloc[:mid]["LapTime"].mean()
-        second_half = d.iloc[mid:]["LapTime"].mean()
-
-        momentum = first_half - second_half  # positive = improving
-
-        results.append({
-            "Driver": driver,
-            "Momentum": momentum
-        })
-
-    return pd.DataFrame(results).sort_values("Momentum", ascending=False)
+def load_data(path: str | None = None) -> pd.DataFrame:
+    if path:
+        return pd.read_csv(path)
+    return pd.read_csv(resolve_data_path())
 
 
 if __name__ == "__main__":
     df = load_data()
 
-    print("\n🏎️ Avg Lap Time:")
+    print("\nAvg Lap Time:")
     print(driver_avg_lap(df).head())
 
-    print("\n🎯 Consistency:")
+    print("\nConsistency:")
     print(driver_consistency(df).head())
 
-    print("\n🔥 Momentum:")
-    print(driver_momentum(df).head())
+    print("\nMomentum:")
+    print(compute_momentum_rankings(df).head())
